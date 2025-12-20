@@ -14,7 +14,7 @@ public class ArquivoUploadResponseTransfer {
 	
 	private String tamanho;
 	
-	private LocalDateTime createdAt;
+	private String createdAt;
 	
 	private LocalDateTime updatedAt;
 
@@ -60,11 +60,11 @@ public class ArquivoUploadResponseTransfer {
 		this.tamanho = tamanho;
 	}
 
-	public LocalDateTime getCreatedAt() {
+	public String getCreatedAt() {
 		return createdAt;
 	}
 
-	public void setCreatedAt(LocalDateTime createdAt) {
+	public void setCreatedAt(String createdAt) {
 		this.createdAt = createdAt;
 	}
 

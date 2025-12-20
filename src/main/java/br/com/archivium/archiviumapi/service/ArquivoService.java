@@ -24,6 +24,7 @@ import br.com.archivium.archiviumapi.entity.ArquivoEntity;
 import br.com.archivium.archiviumapi.repository.ArquivoRepository;
 import br.com.archivium.archiviumapi.tranfer.ArquivoDownloadResponseTransfer;
 import br.com.archivium.archiviumapi.tranfer.ArquivoUploadResponseTransfer;
+import br.com.archivium.archiviumapi.utility.DateUtility;
 import jakarta.annotation.PostConstruct;
 
 @Service
@@ -58,6 +59,10 @@ public class ArquivoService {
 		
 		List<ArquivoUploadResponseTransfer> arquivoUploadResponseTransferList = new ArrayList<>();
 		
+		if (arquivoList.size() >= 10) {
+			throw new RuntimeException("Não é possível enviar mais de 10 arquivos por requisição!");
+		}
+		
 		try {
 			for (MultipartFile multipartFile : arquivoList) {
 				
@@ -75,7 +80,7 @@ public class ArquivoService {
 				
 				ArquivoUploadResponseTransfer arquivoUploadResponseTransfer = new ArquivoUploadResponseTransfer();
 					arquivoUploadResponseTransfer.setCodePublic(arquivo.getCodePublic());
-					arquivoUploadResponseTransfer.setCreatedAt(arquivo.getCreatedAt());
+					arquivoUploadResponseTransfer.setCreatedAt(DateUtility.formatarDataHora(arquivo.getCreatedAt(), DateUtility.FORMATO_01));
 					arquivoUploadResponseTransfer.setEndereco(endereco);
 					arquivoUploadResponseTransfer.setExtensao(arquivo.getExtensao());
 					arquivoUploadResponseTransfer.setNome(arquivo.getNome());
