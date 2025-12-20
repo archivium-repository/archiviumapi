@@ -2,7 +2,7 @@ package br.com.archivium.archiviumapi.tranfer;
 
 import org.springframework.core.io.Resource;
 
-public class ArquivoDownloadTransfer {
+public class ArquivoDownloadResponseTransfer {
 	
 	private final Resource resource;
 	
@@ -10,7 +10,7 @@ public class ArquivoDownloadTransfer {
     
     private final String contentType;
 
-	public ArquivoDownloadTransfer(Resource resource, String nomeArquivo, String contentType) {
+	public ArquivoDownloadResponseTransfer(Resource resource, String nomeArquivo, String contentType) {
 		this.resource = resource;
 		this.nomeArquivo = nomeArquivo;
 		this.contentType = contentType;

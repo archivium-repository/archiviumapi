@@ -18,10 +18,12 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import br.com.archivium.archiviumapi.entity.ArquivoEntity;
 import br.com.archivium.archiviumapi.repository.ArquivoRepository;
-import br.com.archivium.archiviumapi.tranfer.ArquivoDownloadTransfer;
+import br.com.archivium.archiviumapi.tranfer.ArquivoDownloadResponseTransfer;
+import br.com.archivium.archiviumapi.tranfer.ArquivoUploadResponseTransfer;
 import jakarta.annotation.PostConstruct;
 
 @Service
@@ -52,19 +54,40 @@ public class ArquivoService {
     }
 
 	// TODO: Implementar validação de quantidade máxima de dez arquivos por vez
-	public List<ArquivoEntity> upload(List<MultipartFile> arquivoList) {
-		List<ArquivoEntity> arquivoEntityList = new ArrayList<>();
+	public List<ArquivoUploadResponseTransfer> upload(List<MultipartFile> arquivoList) {
+		
+		List<ArquivoUploadResponseTransfer> arquivoUploadResponseTransferList = new ArrayList<>();
+		
 		try {
 			for (MultipartFile multipartFile : arquivoList) {
+				
 				ArquivoEntity arquivo = configurarArquivo(multipartFile);
+				
 				this.arquivoRepository.save(arquivo);
-				arquivoEntityList.add(arquivo);
+				
 				gravarArquivoDiretorio(multipartFile, arquivo);
+				
+				String endereco = ServletUriComponentsBuilder
+	                    .fromCurrentContextPath()
+	                    .path("/api/arquivo/download/")
+	                    .path(arquivo.getCodePublic())
+	                    .toUriString();
+				
+				ArquivoUploadResponseTransfer arquivoUploadResponseTransfer = new ArquivoUploadResponseTransfer();
+					arquivoUploadResponseTransfer.setCodePublic(arquivo.getCodePublic());
+					arquivoUploadResponseTransfer.setCreatedAt(arquivo.getCreatedAt());
+					arquivoUploadResponseTransfer.setEndereco(endereco);
+					arquivoUploadResponseTransfer.setExtensao(arquivo.getExtensao());
+					arquivoUploadResponseTransfer.setNome(arquivo.getNome());
+					arquivoUploadResponseTransfer.setTamanho(arquivo.getTamanho());
+					arquivoUploadResponseTransfer.setUpdatedAt(arquivo.getUpdatedAt());
+				
+				arquivoUploadResponseTransferList.add(arquivoUploadResponseTransfer);
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-		return arquivoEntityList;
+		return arquivoUploadResponseTransferList;
 	}
 
 	private ArquivoEntity configurarArquivo(MultipartFile multipartFile) {
@@ -99,11 +122,11 @@ public class ArquivoService {
 	}
 
 	
-	public ArquivoDownloadTransfer download(String codePublic) throws FileNotFoundException {
+	public ArquivoDownloadResponseTransfer download(String codePublic) throws FileNotFoundException {
 
 		ArquivoEntity arquivoEntity = this.arquivoRepository
 				.findByCodePublic(codePublic).stream().findFirst()
-				.orElseThrow(() -> new RuntimeException("O arquivo procutado não existe na base de dados!"));
+				.orElseThrow(() -> new RuntimeException("O arquivo pesquisado não foi encontrado!"));
 
 		Path diretorio = Paths.get(arquivoEntity.getEndereco());
 
@@ -115,7 +138,7 @@ public class ArquivoService {
 		try {
 			Resource resource = new UrlResource(diretorio.toUri());
 			String contentType = Files.probeContentType(diretorio);
-			return new ArquivoDownloadTransfer(
+			return new ArquivoDownloadResponseTransfer(
 					resource, 
 					arquivoEntity.getNome(),
 					contentType != null ? contentType : MediaType.APPLICATION_OCTET_STREAM_VALUE);

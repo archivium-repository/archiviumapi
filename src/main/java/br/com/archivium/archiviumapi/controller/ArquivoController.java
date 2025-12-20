@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import br.com.archivium.archiviumapi.entity.ArquivoEntity;
 import br.com.archivium.archiviumapi.service.ArquivoService;
-import br.com.archivium.archiviumapi.tranfer.ArquivoDownloadTransfer;
+import br.com.archivium.archiviumapi.tranfer.ArquivoDownloadResponseTransfer;
+import br.com.archivium.archiviumapi.tranfer.ArquivoUploadResponseTransfer;
 
 @RestController
 @RequestMapping("/api/arquivo")
@@ -30,14 +30,14 @@ public class ArquivoController {
 	}
 	
 	@PostMapping("/upload")
-	public ResponseEntity<List<ArquivoEntity>> upload(
+	public ResponseEntity<List<ArquivoUploadResponseTransfer>> upload(
 			@RequestParam List<MultipartFile> arquivoList) {
-		return ResponseEntity.status(201).body(this.arquivoService.upload(arquivoList));
+		return ResponseEntity.ok(this.arquivoService.upload(arquivoList));
 	}
 
 	@GetMapping("/download/{code_public}")
 	public ResponseEntity<Resource> download(@PathVariable("code_public") String codePublic) throws FileNotFoundException {
-		ArquivoDownloadTransfer arquivoDownlodTransfer = arquivoService.download(codePublic);
+		ArquivoDownloadResponseTransfer arquivoDownlodTransfer = arquivoService.download(codePublic);
 		return ResponseEntity.ok()
 				.contentType(MediaType.parseMediaType(arquivoDownlodTransfer.getContentType()))
 				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + arquivoDownlodTransfer.getNomeArquivo() + "\"")
