@@ -9,11 +9,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SpringBootApplication
+@RestController
+@RequestMapping({"", "/", "/api"})
 public class Application implements CommandLineRunner {
 	
 	private static final Logger LOG = LoggerFactory.getLogger(Application.class);
@@ -21,17 +26,23 @@ public class Application implements CommandLineRunner {
 	public static void main(String[] args) {
 		SpringApplication.run(Application.class, args);
 	}
-
-	@Override
-	public void run(String... args) throws Exception {
-		LinkedHashMap<String, Object> informacao = new LinkedHashMap();
-			informacao.put("Aplicação", "ArchivumAPI");
+	
+	@GetMapping
+	public LinkedHashMap<String, Object> getInformacao() {
+		LinkedHashMap<String, Object> informacao = new LinkedHashMap<>();
+			informacao.put("Aplicação", "ArchivumService");
 			informacao.put("Ambiente", "Desenvolvimento");
 			informacao.put("Porta", "8080");
 			informacao.put("Versão", "v1.0.0.0");
 			informacao.put("Implantação", this.recuperarDataHoraFormatada(LocalDateTime.now()));
 			informacao.put("Produção", "http://www.archivium.com.br/api");
-		LOG.warn("{}", enviarLog(informacao));
+			LOG.warn("{}", enviarLog(informacao));
+		return informacao;
+	}
+
+	@Override
+	public void run(String... args) throws Exception {
+		this.getInformacao();
 	}
 	
 	private String recuperarDataHoraFormatada(LocalDateTime dataHora) {
@@ -39,9 +50,14 @@ public class Application implements CommandLineRunner {
 		return dateTimeFormatter.format(dataHora);
 	}
 	
-	private static String enviarLog(Object object) throws JsonProcessingException {
-		ObjectMapper objectMapper = new ObjectMapper();
-		return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(object);
+	private static String enviarLog(Object object) {
+		try {
+			ObjectMapper objectMapper = new ObjectMapper();
+			return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(object);
+		} catch (JsonProcessingException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erro ao tentar converter para arquivo '.json'!");
+		}
 	}
 
 }
