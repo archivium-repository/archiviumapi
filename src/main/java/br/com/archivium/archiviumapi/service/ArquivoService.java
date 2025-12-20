@@ -1,6 +1,5 @@
 package br.com.archivium.archiviumapi.service;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -41,10 +40,10 @@ public class ArquivoService {
 	
 	private String diretorioParametro = null;
 
-	private final static String DIRECTORY = System.getProperty("user.home") +
-			File.separator + "Desenvolvimento" +
-			File.separator +  "archiviumarq" +
-			File.separator;
+//	private final static String DIRECTORY = System.getProperty("user.home") +
+//			File.separator + "Desenvolvimento" +
+//			File.separator +  "archiviumarq" +
+//			File.separator;
 
 	public ArquivoService(
 			ArquivoRepository arquivoRepository,
