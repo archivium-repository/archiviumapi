@@ -1,7 +1,9 @@
 package br.com.archivium.archiviumapi.service;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -9,16 +11,23 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import br.com.archivium.archiviumapi.entity.ArquivoEntity;
 import br.com.archivium.archiviumapi.repository.ArquivoRepository;
+import br.com.archivium.archiviumapi.tranfer.ArquivoDownloadTransfer;
 import jakarta.annotation.PostConstruct;
 
 @Service
 public class ArquivoService {
 
+	private static final Logger LOG = LoggerFactory.getLogger(ArquivoService.class);
 
 	private final ArquivoRepository arquivoRepository;
 
@@ -35,8 +44,9 @@ public class ArquivoService {
     public void init() {
         try {
             Files.createDirectories(Paths.get(DIRECTORY));
-            System.out.println("Diretório de arquivos criado em: " + DIRECTORY);
+            LOG.warn("Diretório de arquivos criado em: " + DIRECTORY);
         } catch (Exception e) {
+        	LOG.warn("Erro ao criar diretório de arquivos! {} " + e);
             throw new RuntimeException("Erro ao criar diretório de arquivos!", e);
         }
     }
@@ -89,9 +99,31 @@ public class ArquivoService {
 	}
 
 	
-	// TODO: Implementar
-	public ArquivoEntity download(String codePublic) {
-		return null;
+	public ArquivoDownloadTransfer download(String codePublic) throws FileNotFoundException {
+
+		ArquivoEntity arquivoEntity = this.arquivoRepository
+				.findByCodePublic(codePublic).stream().findFirst()
+				.orElseThrow(() -> new RuntimeException("O arquivo procutado não existe na base de dados!"));
+
+		Path diretorio = Paths.get(arquivoEntity.getEndereco());
+
+		if (!Files.exists(diretorio)) {
+			throw new FileNotFoundException(
+					"Não foi possível recuperar o arquivo " + arquivoEntity.getNome() + " do diretório!");
+		}
+		
+		try {
+			Resource resource = new UrlResource(diretorio.toUri());
+			String contentType = Files.probeContentType(diretorio);
+			return new ArquivoDownloadTransfer(
+					resource, 
+					arquivoEntity.getNome(),
+					contentType != null ? contentType : MediaType.APPLICATION_OCTET_STREAM_VALUE);
+		} catch (MalformedURLException e) {
+			throw new RuntimeException("Erro ao criar o recurso do arquivo para download: " + arquivoEntity.getNome(), e);
+		} catch (IOException e) {
+			throw new RuntimeException("Erro ao identificar o tipo de conteúdo do arquivo: " + arquivoEntity.getNome(), e);
+		}
 	}
 
 }
