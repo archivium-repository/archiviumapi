@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3
+      author: Arquivium
+      changes:
+        - insert:
+            tableName: tb_parametro
+            columns:
+              - column:
+                  name: code_public
+                  value: DIR_SERVIDOR
+              - column:
+                  name: descricao
+                  value: DIRETORIO_SERVIDOR
+              - column:
+                  name: valor
+                  value: /home/quintinno/Desenvolvimento/archiviumarq/
+        - insert:
+            tableName: tb_parametro
+            columns:
+              - column:
+                  name: code_public
+                  value: ENDPOINT_DL
+              - column:
+                  name: descricao
+                  value: ENDPOINT_DOWNLOAD
+              - column:
+                  name: valor
+                  value: /api/arquivo/download/
+      rollback:
+        - delete:
+            tableName: tb_parametro
+            where: code_public IN ('DIR_SERVIDOR', 'ENDPOINT_DL')

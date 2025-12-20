@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-create-table-tb-parametro.yaml
+  - include:
+      file: db/changelog/002-create-table-tb-arquivo.yaml
+  - include:
+      file: db/changelog/003-insert-tb-parametro.yaml

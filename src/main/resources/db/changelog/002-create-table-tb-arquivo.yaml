@@ -1,0 +1,78 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2
+      author: Arquivium
+      changes:
+        - createTable:
+            tableName: tb_arquivo
+            columns:
+              - column:
+                  name: code
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code_public
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: nome
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: endereco
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: extensao
+                  type: VARCHAR(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tamanho
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: deleted_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: tb_arquivo
+            indexName: idx_arquivo_nome
+            columns:
+              - column:
+                  name: nome
+        - createIndex:
+            tableName: tb_arquivo
+            indexName: idx_arquivo_endereco
+            columns:
+              - column:
+                  name: endereco
+      rollback:
+        - dropTable:
+            tableName: tb_arquivo

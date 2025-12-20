@@ -21,7 +21,10 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import br.com.archivium.archiviumapi.entity.ArquivoEntity;
+import br.com.archivium.archiviumapi.entity.ParametroEntity;
+import br.com.archivium.archiviumapi.enumeration.ParametroEnumeration;
 import br.com.archivium.archiviumapi.repository.ArquivoRepository;
+import br.com.archivium.archiviumapi.repository.ParametroRepository;
 import br.com.archivium.archiviumapi.tranfer.ArquivoDownloadResponseTransfer;
 import br.com.archivium.archiviumapi.tranfer.ArquivoUploadResponseTransfer;
 import br.com.archivium.archiviumapi.utility.DateUtility;
@@ -33,28 +36,42 @@ public class ArquivoService {
 	private static final Logger LOG = LoggerFactory.getLogger(ArquivoService.class);
 
 	private final ArquivoRepository arquivoRepository;
+	
+	private final ParametroRepository parametroRepository;
+	
+	private String diretorioParametro = null;
 
 	private final static String DIRECTORY = System.getProperty("user.home") +
 			File.separator + "Desenvolvimento" +
 			File.separator +  "archiviumarq" +
 			File.separator;
 
-	public ArquivoService(ArquivoRepository arquivoRepository) {
+	public ArquivoService(
+			ArquivoRepository arquivoRepository,
+			ParametroRepository parametroRepository) {
 		this.arquivoRepository = arquivoRepository;
+		this.parametroRepository = parametroRepository;
 	}
 	
 	@PostConstruct
     public void init() {
+		
+		String parametro = ParametroEnumeration.DIRETORIO_SERVIDOR.name();
+		
+		diretorioParametro = this.parametroRepository
+				.findByDescricao(parametro)
+				.map(ParametroEntity::getValor)
+				.orElseThrow(() -> new RuntimeException("O parâmetro " + parametro + " não foi encontrado!"));
+		
         try {
-            Files.createDirectories(Paths.get(DIRECTORY));
-            LOG.warn("Diretório de arquivos criado em: " + DIRECTORY);
+            Files.createDirectories(Paths.get(diretorioParametro));
+            LOG.warn("Diretório de arquivos criado em: " + diretorioParametro);
         } catch (Exception e) {
         	LOG.warn("Erro ao criar diretório de arquivos! {} " + e);
             throw new RuntimeException("Erro ao criar diretório de arquivos!", e);
         }
     }
 
-	// TODO: Implementar validação de quantidade máxima de dez arquivos por vez
 	public List<ArquivoUploadResponseTransfer> upload(List<MultipartFile> arquivoList) {
 		
 		List<ArquivoUploadResponseTransfer> arquivoUploadResponseTransferList = new ArrayList<>();
@@ -100,12 +117,12 @@ public class ArquivoService {
 			arquivo.setNome(multipartFile.getOriginalFilename());
 			arquivo.setExtensao(this.extrairExtensao(multipartFile));
 			arquivo.setTamanho(calcularTamanhoArquivo(multipartFile.getSize()));
-			arquivo.setEndereco(DIRECTORY + arquivo.getNome());
+			arquivo.setEndereco(this.diretorioParametro + arquivo.getNome());
 		return arquivo;
 	}
 	
 	private void gravarArquivoDiretorio(MultipartFile multipartFile, ArquivoEntity arquivo) throws IOException {
-		Path storage = Paths.get(DIRECTORY, arquivo.getNome()).toAbsolutePath().normalize();
+		Path storage = Paths.get(diretorioParametro, arquivo.getNome()).toAbsolutePath().normalize();
 		Files.copy(multipartFile.getInputStream(), storage, StandardCopyOption.REPLACE_EXISTING);
 	}
 	

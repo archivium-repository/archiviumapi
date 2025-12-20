@@ -10,6 +10,11 @@ public class DateUtility {
 	 */
 	public final static String FORMATO_01 = "dd/MM/yyyy HH:mm:ss";
 	
+	/**
+	 * Formato: ddMMyyyyHHmmss
+	 */
+	public final static String FORMATO_02 = "ddMMyyyyHHmmss";
+	
 	public static String formatarDataHora(LocalDateTime date, String formato) {
 		DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(formato);
 		return dateTimeFormatter.format(date);

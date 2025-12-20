@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import br.com.archivium.archiviumapi.utility.DateUtility;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootApplication
 @RestController
@@ -36,6 +36,7 @@ public class Application implements CommandLineRunner {
 			informacao.put("Versão", "v1.0.0.0");
 			informacao.put("Implantação", this.recuperarDataHoraFormatada(LocalDateTime.now()));
 			informacao.put("Produção", "http://www.archivium.com.br/api");
+			informacao.put("Demandas", "ARCHIVUM" + DateUtility.formatarDataHora(LocalDateTime.now(), DateUtility.FORMATO_02) + "API");
 			LOG.warn("{}", enviarLog(informacao));
 		return informacao;
 	}
@@ -54,7 +55,7 @@ public class Application implements CommandLineRunner {
 		try {
 			ObjectMapper objectMapper = new ObjectMapper();
 			return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(object);
-		} catch (JsonProcessingException e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 			throw new RuntimeException("Erro ao tentar converter para arquivo '.json'!");
 		}
