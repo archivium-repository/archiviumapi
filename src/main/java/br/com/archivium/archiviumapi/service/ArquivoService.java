@@ -54,15 +54,15 @@ public class ArquivoService {
 	
 	@PostConstruct
     public void init() {
-		
-		String parametro = ParametroEnumeration.DIRETORIO_SERVIDOR.name();
-		
-		diretorioParametro = this.parametroRepository
-				.findByDescricao(parametro)
-				.map(ParametroEntity::getValor)
-				.orElseThrow(() -> new RuntimeException("O parâmetro " + parametro + " não foi encontrado!"));
-		
         try {
+        	
+        	String parametro = ParametroEnumeration.DIRETORIO_SERVIDOR.name();
+    		
+    		diretorioParametro = this.parametroRepository
+    				.findByDescricao(parametro)
+    				.map(ParametroEntity::getValor)
+    				.orElseThrow(() -> new RuntimeException("O parâmetro " + parametro + " não foi encontrado!"));
+    		
             Files.createDirectories(Paths.get(diretorioParametro));
             LOG.warn("Diretório de arquivos criado em: " + diretorioParametro);
         } catch (Exception e) {
@@ -88,9 +88,14 @@ public class ArquivoService {
 				
 				gravarArquivoDiretorio(multipartFile, arquivo);
 				
+				String valorParametro = this.parametroRepository
+						.findByDescricao(ParametroEnumeration.ENDPOINT_DOWNLOAD.name())
+						.map(ParametroEntity::getValor)
+						.orElseThrow(() -> new RuntimeException("O parâmetro " + ParametroEnumeration.ENDPOINT_DOWNLOAD.name() + " não foi encontrado!"));
+				
 				String endereco = ServletUriComponentsBuilder
 	                    .fromCurrentContextPath()
-	                    .path("/api/arquivo/download/")
+	                    .path(valorParametro)
 	                    .path(arquivo.getCodePublic())
 	                    .toUriString();
 				

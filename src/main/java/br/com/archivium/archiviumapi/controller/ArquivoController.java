@@ -40,7 +40,8 @@ public class ArquivoController {
 		ArquivoDownloadResponseTransfer arquivoDownlodTransfer = arquivoService.download(codePublic);
 		return ResponseEntity.ok()
 				.contentType(MediaType.parseMediaType(arquivoDownlodTransfer.getContentType()))
-				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + arquivoDownlodTransfer.getNomeArquivo() + "\"")
+//				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + arquivoDownlodTransfer.getNomeArquivo() + "\"")
+				.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + arquivoDownlodTransfer.getNomeArquivo() + "\"")
 				.body(arquivoDownlodTransfer.getResource());
 	}
 
